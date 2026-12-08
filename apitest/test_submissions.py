@@ -9,6 +9,27 @@ def _first_assignment(client, subject="数学"):
     return items[0]
 
 
+def test_teacher_publishes_math_assignment_and_student_sees_it(teacher_client, student_client):
+    deadline = (datetime.utcnow() + timedelta(days=3)).isoformat()
+    created = teacher_client.post(
+        "/api/assignments",
+        json={
+            "subject": "数学",
+            "title": "验收用数学作业",
+            "description": "用求根公式解 x²-5x+6=0",
+            "deadline": deadline,
+        },
+    )
+    assert created.status_code == 201
+    assignment_id = created.get_json()["assignment"]["id"]
+
+    items = student_client.get("/api/assignments?subject=数学").get_json()["items"]
+    matched = [item for item in items if item["id"] == assignment_id]
+    assert matched
+    assert matched[0]["title"] == "验收用数学作业"
+    assert matched[0]["closed"] is False
+
+
 def test_submit_runs_grading_and_creates_wrong_question(app, student_client):
     assignment = _first_assignment(student_client)
     response = student_client.post(

@@ -91,6 +91,9 @@ class Material(db.Model):
 
 class MaterialChunk(db.Model):
     __tablename__ = "material_chunks"
+    __table_args__ = (
+        db.Index("ix_material_chunks_class_subject", "class_id", "subject"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     material_id = db.Column(db.Integer, db.ForeignKey("materials.id"), nullable=False, index=True)
@@ -250,6 +253,7 @@ class Submission(db.Model):
             "assignment_id", "student_id", "idempotency_key", name="uq_submission_idempotency"
         ),
         db.Index("ix_submissions_class_created", "class_id", "created_at"),
+        db.Index("ix_submissions_status_created", "status", "created_at"),
     )
 
     id = db.Column(db.Integer, primary_key=True)

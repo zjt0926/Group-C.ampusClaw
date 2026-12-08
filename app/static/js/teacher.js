@@ -590,6 +590,7 @@
   async function initAudit() {
     await loadAuditSummary();
     await loadAuditLogs();
+    await loadObservability();
     const skillFilter = document.getElementById('audit-filter-skill');
     const statusFilter = document.getElementById('audit-filter-status');
     const refresh = document.getElementById('audit-refresh');
@@ -611,6 +612,7 @@
       refresh.addEventListener('click', function () {
         loadAuditSummary();
         loadAuditLogs();
+        loadObservability();
       });
     }
     const prev = document.getElementById('audit-prev');
@@ -735,6 +737,179 @@
       }
     } catch (error) {
       /* 健康检查不可用时不影响页面主流程 */
+    }
+  }
+
+  /* ===== 观测面板 ===== */
+  const CHART_COLORS = ['#94070a', '#2563eb', '#0f9d58', '#d97706'];
+
+  async function loadObservability() {
+    try {
+      const data = await CC.api('/api/observability/summary?minutes=15');
+      const series = (data.skill_series || []).slice(0, 3);
+      const labels = series.length && series[0].points.length
+        ? series[0].points.map(function (point) { return point.time; })
+        : [];
+      drawLineChart('chart-skill-calls', labels, series.map(function (item, index) {
+        return {
+          label: item.label,
+          color: CHART_COLORS[index % CHART_COLORS.length],
+          values: item.points.map(function (point) { return point.count; })
+        };
+      }), { format: function (value) { return String(Math.round(value)); }, minMax: 1 });
+      drawBarChart('chart-skill-errors', (data.skills || []).slice(0, 3), {
+        format: function (value) { return (value * 100).toFixed(1) + '%'; },
+        minMax: 0.02
+      });
+      drawApiQueue('chart-api-queue', data.api || {}, data.queue || {});
+    } catch (error) {
+      /* 观测接口不可用时不影响审计主流程 */
+    }
+  }
+
+  function chartSetup(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const ratio = window.devicePixelRatio || 1;
+    const width = canvas.clientWidth || 640;
+    const height = canvas.clientHeight || 220;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = '11px sans-serif';
+    return { ctx: ctx, width: width, height: height };
+  }
+
+  function drawLineChart(id, labels, series, options) {
+    const view = chartSetup(id);
+    if (!view || !labels.length || !series.length) return;
+    const ctx = view.ctx;
+    const pad = { left: 42, right: 14, top: 24, bottom: 26 };
+    const plotW = view.width - pad.left - pad.right;
+    const plotH = view.height - pad.top - pad.bottom;
+    const maxValue = Math.max(
+      options.minMax || 1,
+      Math.max.apply(null, series.reduce(function (all, item) { return all.concat(item.values); }, []))
+    );
+
+    drawAxes(ctx, view, pad, plotW, plotH, maxValue, options.format);
+    series.forEach(function (item, seriesIndex) {
+      ctx.strokeStyle = item.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      item.values.forEach(function (value, index) {
+        const x = pad.left + (labels.length === 1 ? plotW / 2 : (plotW * index) / (labels.length - 1));
+        const y = pad.top + plotH - (Math.max(0, value) / maxValue) * plotH;
+        if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      item.values.forEach(function (value, index) {
+        const x = pad.left + (labels.length === 1 ? plotW / 2 : (plotW * index) / (labels.length - 1));
+        const y = pad.top + plotH - (Math.max(0, value) / maxValue) * plotH;
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = item.color;
+      ctx.fillRect(pad.left + seriesIndex * 96, 6, 8, 8);
+      ctx.fillStyle = '#374151';
+      ctx.fillText(item.label, pad.left + seriesIndex * 96 + 12, 14);
+    });
+  }
+
+  function drawBarChart(id, rows, options) {
+    const view = chartSetup(id);
+    if (!view || !rows.length) return;
+    const ctx = view.ctx;
+    const pad = { left: 42, right: 14, top: 24, bottom: 26 };
+    const plotW = view.width - pad.left - pad.right;
+    const plotH = view.height - pad.top - pad.bottom;
+    const maxValue = Math.max(options.minMax || 0.01, Math.max.apply(null, rows.map(function (row) {
+      return row.error_rate || 0;
+    })));
+    drawAxes(ctx, view, pad, plotW, plotH, maxValue, options.format);
+
+    const slot = plotW / rows.length;
+    rows.forEach(function (row, index) {
+      const value = row.error_rate || 0;
+      const barW = Math.min(58, slot * 0.5);
+      const x = pad.left + slot * index + (slot - barW) / 2;
+      const barH = (value / maxValue) * plotH;
+      ctx.fillStyle = value > 0.01 ? '#b91c1c' : CHART_COLORS[index % CHART_COLORS.length];
+      ctx.fillRect(x, pad.top + plotH - barH, barW, barH);
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText(row.label, pad.left + slot * index + slot / 2, view.height - 8);
+      ctx.fillText(options.format(value), pad.left + slot * index + slot / 2, pad.top + plotH - barH - 5);
+      ctx.textAlign = 'start';
+    });
+  }
+
+  function drawApiQueue(id, api, queue) {
+    const view = chartSetup(id);
+    if (!view) return;
+    const ctx = view.ctx;
+    const pad = { left: 42, right: 12, top: 24, bottom: 26 };
+    const gaugeW = 130;
+    const plotW = view.width - pad.left - pad.right - gaugeW;
+    const plotH = view.height - pad.top - pad.bottom;
+    const points = api.series || [];
+    const values = points.map(function (point) { return point.p95_ms == null ? 0 : point.p95_ms; });
+    const maxValue = Math.max(50, Math.max.apply(null, values.concat([0])));
+
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    values.forEach(function (value, index) {
+      const x = pad.left + (points.length <= 1 ? plotW / 2 : (plotW * index) / (points.length - 1));
+      const y = pad.top + plotH - (value / maxValue) * plotH;
+      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(pad.left, 6, 8, 8);
+    ctx.fillStyle = '#374151';
+    ctx.fillText('接口 P95（ms，当前 ' + (api.p95_ms == null ? '—' : api.p95_ms) + ' ms）', pad.left + 12, 14);
+    if (points.length) {
+      ctx.fillStyle = '#6b7280';
+      ctx.textAlign = 'center';
+      [0, Math.floor(points.length / 2), points.length - 1].forEach(function (index) {
+        const x = pad.left + (points.length <= 1 ? plotW / 2 : (plotW * index) / (points.length - 1));
+        ctx.fillText(points[index].time, x, view.height - 8);
+      });
+      ctx.textAlign = 'start';
+    }
+
+    const gaugeX = pad.left + plotW + 16;
+    const depth = queue.depth == null ? 0 : queue.depth;
+    const gaugeMax = Math.max(10, depth * 2);
+    const barH = Math.max(0, Math.min(plotH - 24, (depth / gaugeMax) * (plotH - 24)));
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fillRect(gaugeX, pad.top + 16, 46, plotH - 24);
+    ctx.fillStyle = depth > 0 ? '#d97706' : '#0f9d58';
+    ctx.fillRect(gaugeX, pad.top + 16 + (plotH - 24) - barH, 46, barH);
+    ctx.fillStyle = '#374151';
+    ctx.fillText('队列', gaugeX, pad.top + 12);
+    ctx.fillText(String(depth), gaugeX + 52, pad.top + 38);
+    ctx.fillStyle = '#6b7280';
+    ctx.fillText('pending', gaugeX + 52, pad.top + 54);
+    ctx.fillText(String(queue.pending_submissions == null ? 0 : queue.pending_submissions), gaugeX + 52, pad.top + 78);
+  }
+
+  function drawAxes(ctx, view, pad, plotW, plotH, maxValue, format) {
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 1;
+    for (let line = 0; line <= 4; line += 1) {
+      const y = pad.top + (plotH * line) / 4;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + plotW, y);
+      ctx.stroke();
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillText(format(maxValue * (1 - line / 4)), 4, y + 4);
     }
   }
 

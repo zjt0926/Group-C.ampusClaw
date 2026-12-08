@@ -1,3 +1,5 @@
+name: group-campusclaw
+
 services:
   db:
     image: postgres:16-alpine
@@ -25,13 +27,20 @@ services:
       retries: 20
 
   web:
-    build: .
+    image: campusclaw-web:${GIT_SHA:-local}
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
     environment:
       DATABASE_URL: postgresql+psycopg2://campusclaw:campusclaw@db:5432/campusclaw
       REDIS_URL: redis://redis:6379/0
       JWT_SECRET: ${JWT_SECRET:-campusclaw-demo-jwt-secret-change-me}
       SECRET_KEY: ${SECRET_KEY:-campusclaw-demo-secret-change-me}
       COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
+      OPS_TOKEN: ${OPS_TOKEN:-}
+      SEARCH_CACHE_TTL: ${SEARCH_CACHE_TTL:-10}
       AI_GATEWAY_BASE_URL: ${AI_GATEWAY_BASE_URL:-}
       AI_GATEWAY_API_KEY: ${AI_GATEWAY_API_KEY:-}
       AI_GATEWAY_MODEL: ${AI_GATEWAY_MODEL:-gpt-4o-mini}
@@ -58,7 +67,11 @@ services:
       retries: 10
 
   worker:
-    build: .
+    image: campusclaw-worker:${GIT_SHA:-local}
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
     command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
     environment:
       DATABASE_URL: postgresql+psycopg2://campusclaw:campusclaw@db:5432/campusclaw

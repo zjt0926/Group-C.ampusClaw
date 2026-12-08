@@ -31,6 +31,28 @@
   </div>
 
   <div class="grid grid-2 mt-24">
+    <div class="card card-pad chart-card">
+      <div class="section-title">三个技能调用量（近 15 分钟）</div>
+      <canvas id="chart-skill-calls" class="chart-canvas" height="220"></canvas>
+      <div class="muted small mt-8">解题引导 / 作业批改 / 错题讲解，按分钟分线。</div>
+    </div>
+    <div class="card card-pad chart-card">
+      <div class="section-title">每技能错误率</div>
+      <canvas id="chart-skill-errors" class="chart-canvas" height="220"></canvas>
+      <div class="muted small mt-8">错误率 = 失败 / 调用量，在面板现算，不单独上报。</div>
+    </div>
+  </div>
+
+  <div class="card card-pad mt-24">
+    <div class="section-title">接口 P95 与任务队列深度</div>
+    <canvas id="chart-api-queue" class="chart-canvas" height="200"></canvas>
+    <div class="muted small mt-8">
+      告警判定：任一技能 5 分钟错误率连续高于 1% → 通知负责人并附本页链接；
+      规则脚本见 <code>scripts/alert_eval.py</code>。
+    </div>
+  </div>
+
+  <div class="grid grid-2 mt-24">
     <div class="card card-pad">
       <div class="section-title">按技能统计</div>
       <table class="table">

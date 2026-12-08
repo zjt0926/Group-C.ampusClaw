@@ -1,0 +1,22 @@
+﻿
+     ✓ search 200
+     ✓ matched true
+
+     checks.........................: 100.00% 4038 out of 4038
+     data_received..................: 1.4 MB  136 kB/s
+     data_sent......................: 877 kB  86 kB/s
+     http_req_blocked...............: avg=32.16µs min=2.28µs  med=8.15µs   max=5.78ms  p(90)=12.85µs p(95)=16.1µs  
+     http_req_connecting............: avg=20.64µs min=0s      med=0s       max=5.68ms  p(90)=0s      p(95)=0s      
+     http_req_duration..............: avg=49.25ms min=18.23ms med=40.57ms  max=1.84s   p(90)=56.27ms p(95)=61.03ms 
+       { expected_response:true }...: avg=49.25ms min=18.23ms med=40.57ms  max=1.84s   p(90)=56.27ms p(95)=61.03ms 
+     http_req_failed................: 0.00%   0 out of 2020
+     http_req_receiving.............: avg=1.35ms  min=41.32µs med=991.87µs max=10.62ms p(90)=3.11ms  p(95)=3.96ms  
+     http_req_sending...............: avg=61.79µs min=9.14µs  med=63.55µs  max=925.8µs p(90)=93.05µs p(95)=110.34µs
+     http_req_tls_handshaking.......: avg=0s      min=0s      med=0s       max=0s      p(90)=0s      p(95)=0s      
+     http_req_waiting...............: avg=47.83ms min=17.57ms med=39.35ms  max=1.84s   p(90)=54.42ms p(95)=59.37ms 
+     http_reqs......................: 2020    198.747983/s
+     iteration_duration.............: avg=49.57ms min=18.46ms med=40.84ms  max=1.84s   p(90)=56.56ms p(95)=61.46ms 
+     iterations.....................: 2019    198.649593/s
+     vus............................: 10      min=10           max=10
+     vus_max........................: 10      min=10           max=10
+

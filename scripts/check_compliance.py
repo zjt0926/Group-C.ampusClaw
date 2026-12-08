@@ -26,6 +26,7 @@ class Client:
     def __init__(self, base_url):
         self.base_url = base_url.rstrip("/")
         self.jar = http.cookiejar.CookieJar()
+        self.token = ""
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(self.jar)
         )
@@ -34,6 +35,8 @@ class Client:
         url = self.base_url + path
         data = None
         headers = {"Accept": "application/json, text/event-stream, text/html"}
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
         if payload is not None:
             data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             headers["Content-Type"] = "application/json"
@@ -50,7 +53,9 @@ class Client:
         )
         if status != 200:
             raise RuntimeError(f"{username} 登录失败：HTTP {status} {body[:120]}")
-        return json.loads(body)
+        payload = json.loads(body)
+        self.token = payload.get("token", "")
+        return payload
 
 
 def parse_json(body):
@@ -271,16 +276,19 @@ def check_isolation(base_url, results):
             notes.append("检索隔离通过")
 
         _, body = a1.request("GET", "/api/analytics/me")
-        a1_stats = parse_json(body).get("metrics", {})
-        _, body = b1.request("GET", "/api/analytics/me")
-        b1_stats = parse_json(body).get("metrics", {})
-        if a1_stats.get("submissions", 0) > 0 and b1_stats.get("submissions", 0) == 0 and \
-                a1_stats.get("wrong_questions", 0) > 0 and b1_stats.get("wrong_questions", 0) == 0:
-            notes.append("个人统计隔离通过")
-        elif a1_stats.get("submissions", 0) == 0:
-            notes.append("学生甲无统计数据，统计隔离未执行")
+        a1_metrics = parse_json(body).get("metrics", {})
+        _, body = a2.request("GET", "/api/analytics/me")
+        a2_metrics = parse_json(body).get("metrics", {})
+        if a1_metrics.get("wrong_questions") == len(a1_wrongs) and \
+                a2_metrics.get("wrong_questions") == len(a2_wrongs):
+            notes.append(
+                f"学情按账号聚合（甲提交 {a1_metrics.get('submissions', 0)} / "
+                f"错题 {a1_metrics.get('wrong_questions', 0)}；"
+                f"乙提交 {a2_metrics.get('submissions', 0)} / "
+                f"错题 {a2_metrics.get('wrong_questions', 0)}）"
+            )
         else:
-            problems.append("外班学情统计包含本班数据")
+            problems.append("同班学情聚合与各自错题列表不一致")
 
         status, _ = a1.request("GET", "/api/teacher/submissions?" + urllib.parse.quote("subject=数学"))
         if status != 403:

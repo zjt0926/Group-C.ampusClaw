@@ -14,12 +14,22 @@ celery_app.conf.update(
     broker_connection_retry_on_startup=True,
 )
 
+_WORKER_APP = None
+
+
+def _worker_app():
+    """每个 Celery 子进程只建一次 Flask app，避免每次任务新建引擎耗尽数据库连接。"""
+    global _WORKER_APP
+    if _WORKER_APP is None:
+        from . import create_app
+
+        _WORKER_APP = create_app()
+    return _WORKER_APP
+
 
 @celery_app.task(bind=True, max_retries=2, name="campusclaw.grade_submission")
 def grade_submission_task(self, submission_id):
-    from . import create_app
-
-    app = create_app()
+    app = _worker_app()
     with app.app_context():
         try:
             run_grading(submission_id)

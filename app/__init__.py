@@ -2,7 +2,7 @@ import logging
 import time
 from datetime import datetime
 
-from flask import Flask, g, jsonify, render_template, request
+from flask import Flask, current_app, g, jsonify, render_template, request
 
 from .audit import audit_failure_count, record_api
 from .auth import load_current_user, validate_csrf
@@ -46,6 +46,7 @@ def create_app(config_object=Config):
     from .api.chat_api import bp as chat_bp
     from .api.dashboard_api import bp as dashboard_bp
     from .api.materials_api import bp as materials_bp
+    from .api.observability_api import bp as observability_bp
     from .api.wrong_api import bp as wrong_bp
     from . import pages
 
@@ -59,6 +60,7 @@ def create_app(config_object=Config):
     app.register_blueprint(assistant_bp)
     app.register_blueprint(chat_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(observability_bp)
     app.register_blueprint(pages.bp)
 
     @app.before_request
@@ -71,6 +73,15 @@ def create_app(config_object=Config):
     @app.after_request
     def after_request(response):
         record_api(response)
+        origin = request.headers.get("Origin")
+        allowed = current_app.config.get("CORS_ALLOW_ORIGINS") or []
+        if origin and ("*" in allowed or origin in allowed):
+            # H5 跨域：回显来源以兼容带 Cookie 的凭据请求
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Credentials"] = "true"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-CSRF-Token, Authorization"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            response.headers["Vary"] = "Origin"
         return response
 
     @app.context_processor

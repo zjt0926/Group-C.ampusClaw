@@ -127,6 +127,9 @@ def validate_csrf():
         return None
     if getattr(g, "current_user", None) is None:
         return None
+    # Authorization 头不会被浏览器自动携带，Bearer 客户端不需要 CSRF 双提交
+    if request.headers.get("Authorization", "").startswith("Bearer "):
+        return None
     cookie_token = request.cookies.get(CSRF_COOKIE) or ""
     header_token = request.headers.get(CSRF_HEADER) or ""
     if not cookie_token or not header_token or not hmac.compare_digest(cookie_token, header_token):

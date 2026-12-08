@@ -1,5 +1,7 @@
 .git/
 .gitignore
+.github/
+.vscode/
 .venv/
 venv/
 __pycache__/
@@ -10,3 +12,10 @@ __pycache__/
 logs/
 node_modules/
 verification/
+apitest/
+reports/
+openspec/
+docs/
+campusclaw-features/
+.screenshots/
+.trae-html-share-packages/

@@ -1,0 +1,18 @@
+---
+description: CampusClaw AI 代码生成与评审规则（七类核查）
+alwaysApply: true
+---
+
+# CampusClaw 评审规则
+
+生成或修改代码前，按以下七类逐项自检；每类必须写明检查手段（AI 自审 / 脚本 / 人工确认）。
+
+1. **接口入口**：参数、状态码、错误码、鉴权齐全。脚本：`make check`。
+2. **业务逻辑**：状态流转、幂等、截止时间、教师终评优先。脚本：`apitest/test_submissions.py`、`test_teacher_grading.py`。
+3. **数据库**：班级字段、唯一约束、事务、索引；变更走扩→迁→缩。脚本：迁移与幂等用例。
+4. **公共函数**：脱敏、截断、聚合空值、检索未命中、缓存失效。脚本：`test_analytics_audit.py`、`test_materials.py`。
+5. **错误处理**：409/503、超时、队列不可用、降级。脚本 + 记录 `reports/risk-concurrency.md`。
+6. **安全**：密钥、依赖、越权、CSRF、XSS、SQL 注入、提示词注入。脚本：`make check-security`。
+7. **性能**：P95、队列深度、饱和点、改进前后对比。脚本：`bench/k6/` 与 `reports/bench.md`。
+
+硬性约束：只写实际执行结果；密钥只进本机 `.env` 与部署环境变量；不在运行中的容器里手改文件；跨班一律 404；学生技能只读。详细判据见根目录 `AGENTS.md`。

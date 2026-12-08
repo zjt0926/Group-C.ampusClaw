@@ -91,11 +91,11 @@ audit_deps() {
     fi
     printf '依赖审计（%s / pip-audit）……\n' "$WEB_CONTAINER"
     if ! "$DOCKER" exec "$WEB_CONTAINER" sh -c \
-        'command -v pip-audit >/dev/null 2>&1 || pip install --quiet pip-audit' >/dev/null 2>&1; then
+        'python -m pip_audit --version >/dev/null 2>&1 || python -m pip install --quiet --user pip-audit' >/dev/null 2>&1; then
         printf '依赖审计 …… 容器内无法使用 pip-audit\n'
         return 2
     fi
-    "$DOCKER" exec "$WEB_CONTAINER" pip-audit
+    "$DOCKER" exec "$WEB_CONTAINER" python -m pip_audit
     code=$?
     if [ "$code" -eq 0 ]; then
         printf '依赖审计 …… 通过（0 漏洞）\n'

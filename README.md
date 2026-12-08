@@ -128,6 +128,10 @@ set CELERY_ALWAYS_EAGER=1      # PowerShell: $env:CELERY_ALWAYS_EAGER="1"
 - `PASS_SCORE`：判错及格线，默认 60
 - `COOKIE_SECURE`：HTTPS 部署时设为 1
 - `WEB_PORT`：宿主端口，默认 8000
+- `CORS_ALLOW_ORIGINS`：允许跨域的 H5 来源，逗号分隔；留空不放开跨域
+- `OPS_TOKEN`：设置后 `/metrics` 与 `/api/observability/summary` 需带 `X-Ops-Token`
+- `SEARCH_CACHE_TTL`：检索结果缓存秒数，默认 10；设为 0 关闭缓存
+- `DB_POOL_SIZE` / `DB_MAX_OVERFLOW`：PostgreSQL 每进程连接池上限，默认 3 / 3
 
 ### 7.5 验收命令
 
@@ -137,15 +141,49 @@ make check-security
 python scripts/check_compliance.py --base-url http://localhost:8000
 ```
 
-`make check` 跑 `apitest/` 全部接口用例与 `apitest/cases/` 注入反例；本机未安装测试依赖时先 `pip install -r requirements.txt`，或用 `make check PYTHON=<venv>/python` 指定环境。`check_compliance.py` 按 5 条合规检查点输出 `PASS / FAIL / UNEXECUTED`，未执行项不会被标记为通过。
+`make check` 跑 `apitest/` 全部接口、注入、技能行为与 H5/Bearer 用例（当前 51 个）；本机未安装测试依赖时先 `pip install -r requirements.txt`，或用 `make check PYTHON=<venv>/python` 指定环境。`check_compliance.py` 按 5 条合规检查点输出 `PASS / FAIL / UNEXECUTED`，未执行项不会被标记为通过。
 
 `make check-security` 一键复查安全基线（SEC-05 密钥扫描 + SEC-06 依赖审计），分项为 `make check-secrets` / `make audit-deps`。无 GNU Make 时等价执行 `sh scripts/check_security.sh`；依赖审计优先在 web 容器内执行，容器未启动时可把 `PYTHON` 指向已安装 `pip-audit` 的环境，发现已知漏洞时退出码非 0。
 
-### 7.6 已知限制
+### 7.6 观测与告警
+
+- `GET /metrics`：Prometheus 文本格式，含 `skill_invocations_total{skill,status}`、`api_request_duration_ms` 直方图、`task_queue_depth` 与 `pending_submissions`。
+- 教师端「审计与统计」页顶部三张图：三个技能调用量、每技能错误率、接口 P95 与队列深度并排；数据来自 `/api/observability/summary?minutes=15`。
+- 告警：`scripts/alert_eval.py` 在 5 分钟窗口内对任一技能计算错误率，连续 2 次高于 1% 时 POST 到 `ALERT_WEBHOOK_URL`，载荷含面板链接；`scripts/alert_sink.py` 为本地接收器。
+- 真实验证：`python scripts/alert_drill.py` 会起一个坏网关实例制造持续失败并验证通知送达，记录见 `reports/alert-drill.md`。
+
+### 7.7 H5 四步走查
+
+```bash
+python scripts/walkthrough.py --base-url http://localhost:8000
+```
+
+脚本用移动端 UA、登录返回的 Bearer 令牌完成：登录取令牌 → 提交返回 202 与任务标识 → 轮询 `grading → graded` → 换外班账号读本班讲义 404；带 `--origin http://h5.local` 时同时验证 CORS 预检。记录见 `reports/h5-walkthrough.md`。
+
+### 7.8 压测
+
+```bash
+python scripts/seed_bench.py          # 写入 20000 个检索片段与压测账号
+docker run --rm -v "$PWD/bench:/scripts" \
+  -e BASE_URL=http://host.docker.internal:8000 -e ASSIGNMENT_ID=8 \
+  -e VUS=10 -e DURATION=15s \
+  grafana/k6:0.54.0 run /scripts/k6/search.js
+python scripts/seed_bench.py --clean
+```
+
+三份脚本在 `bench/k6/`，分别压提交、查询、检索；两轮数字与饱和点见 `reports/bench.md`。
+
+### 7.9 镜像与流水线
+
+- `Dockerfile` 为多阶段：builder 产出 wheel 与字节码，runtime 只带运行产物，`app/` 无 `.py` 源码、无构建工具，以非 root 用户运行。
+- 镜像标签取提交编号：`GIT_SHA=$(git rev-parse --short=12 HEAD) docker compose up -d --build`，镜像内写入 `org.opencontainers.image.revision`。
+- `.github/workflows/ci.yml`：`make check` → `make check-security` → 构建并推送 `ghcr.io/<owner>/campusclaw:<commit>`，冒烟测试后反查 revision 标签。
+
+### 7.10 已知限制
 
 - 词法检索为轻量实现（中文单字 + 双字 bigram + 英文/数字 token），不是向量检索；未命中时明确返回空来源，不伪造引用。
 - 未配置 AI 网关时使用本地演示生成器，分数与评语为固定规则结果，仅用于链路演示。
 - 改分与判错操作写入 `audit_logs` 的 `action`（`grade_override` / `mark_wrong` / `undo_mark_wrong`），技能调用写入 `skill` 字段；教师审计页默认流水可查到上述操作。
 - Docker 基础镜像需可访问镜像仓库；网络受限时可先从可用镜像源预拉取 `python:3.11-slim`、`postgres:16-alpine`、`redis:7-alpine` 并打上同名 tag。
-- `locust` 压测（任务 9.3）尚未执行，保持未勾选。
+- 压测已由 `bench/k6/` 执行，两轮对比与饱和点见 `reports/bench.md`；`locust`（任务 9.3）不再作为验收项。
 

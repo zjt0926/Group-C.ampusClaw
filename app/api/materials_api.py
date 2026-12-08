@@ -3,7 +3,7 @@ from flask import Blueprint, g, jsonify, request
 from ..auth import json_error, role_required, valid_subject
 from ..extensions import db
 from ..models import Material, MaterialChunk, SUBJECTS
-from ..retrieval import search_chunks
+from ..retrieval import clear_search_cache, search_chunks
 
 bp = Blueprint("materials_api", __name__, url_prefix="/api")
 
@@ -100,6 +100,7 @@ def create_material():
     db.session.flush()
     _make_chunks(material, content)
     db.session.commit()
+    clear_search_cache()
     return jsonify({"material": material.to_dict()}), 201
 
 
@@ -113,4 +114,5 @@ def delete_material(material_id):
         return json_error("讲义不存在", 404, "not_found")
     db.session.delete(material)
     db.session.commit()
+    clear_search_cache()
     return jsonify({"ok": True})

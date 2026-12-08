@@ -14,8 +14,15 @@ depends_on = None
 
 
 def upgrade():
-    op.add_column("audit_logs", sa.Column("target", sa.String(length=200), nullable=True))
+    # 0001 的 create_all 会按当前模型建表，新库可能已带 target 列；老库没有则补列。
+    inspector = sa.inspect(op.get_bind())
+    columns = {item["name"] for item in inspector.get_columns("audit_logs")}
+    if "target" not in columns:
+        op.add_column("audit_logs", sa.Column("target", sa.String(length=200), nullable=True))
 
 
 def downgrade():
-    op.drop_column("audit_logs", "target")
+    inspector = sa.inspect(op.get_bind())
+    columns = {item["name"] for item in inspector.get_columns("audit_logs")}
+    if "target" in columns:
+        op.drop_column("audit_logs", "target")

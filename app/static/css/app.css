@@ -406,3 +406,8 @@ h1, h2, h3, h4 { line-height: 1.3; font-weight: 700; }
   .profile-grid { grid-template-columns: 1fr; }
   .topbar { padding: 0 16px; }
 }
+
+/* 观测面板图表 */
+.chart-card { display: flex; flex-direction: column; }
+.chart-canvas { width: 100%; height: 220px; display: block; }
+.chart-canvas[height="200"] { height: 200px; }

@@ -25,7 +25,17 @@ def login():
         return json_error("账号未分配班级", 403, "no_class")
 
     token = create_access_token(user)
-    response = make_response(jsonify({"user": user.to_public_dict()}))
+    g.current_user = user
+    response = make_response(
+        jsonify(
+            {
+                "user": user.to_public_dict(),
+                "token": token,
+                "token_type": "Bearer",
+                "expires_in": current_app.config["JWT_MAX_AGE"],
+            }
+        )
+    )
     response.set_cookie(
         "access_token",
         token,
