@@ -2,7 +2,7 @@
 
 > 记录日期：2026-12-08　基线记录：`reports/security-precheck.md`、`reports/security-baseline.md`
 > 复测环境：本机 SQLite + `CELERY_ALWAYS_EAGER=1` 的 Flask 服务（http://127.0.0.1:8010）；SEC-06 另在重建后的 Docker Compose 四容器内复测
-> 代码提交：`203a5f9`、`cd76ed3`（SEC-06）、`07d3ace`（SEC-07）、`86e105f`（SEC-03/注入）、`2c069ec`（make check）
+> 代码提交：`203a5f9`、`cd76ed3`（SEC-06）、`07d3ace`、`db70f06`（SEC-07）、`86e105f`（SEC-03/注入）、`2c069ec`（make check）
 
 ## 一、逐条对照
 
