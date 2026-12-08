@@ -61,7 +61,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 ## 5 门禁与演示
 
 - 验证命令：`make check` 执行 41 个接口/注入用例，`41 passed in 66.40s`，退出码 0；`make check-security` 的依赖审计复测为 `No known vulnerabilities found`（0 漏洞），密钥扫描 0 命中。先红后绿的原文与提交号见 `reports/gate-red-green.md`，逐条修复对照见 `reports/security-fix-log.md`
-- 现状补充：仓库已有 `make check` 与 `make check-security` 两个本地入口，但仍没有 `.github/workflows` 与 `main` 分支保护配置；「命令 → CI → 主干保护」这条链只完成了本地一层
+- 现状补充：仓库已有 `make check`、`make check-security` 与 `.github/workflows/ci.yml`（push/PR 跑两项）；`main` 分支保护仍需仓库管理员在 GitHub 设置，当前尚未配置。因此「命令 → CI → 主干保护」这条链已完成前两层，主干保护一层未完成
 - 演示录屏：按课程要求录制后上传百度网盘或北大网盘，链接填在报告开头；录屏内容为依次执行报告中的验证命令并展示结果，再登录系统走一遍教师发布作业/改分与学生交作业/看错题的主流程；四步走查路径已在 Docker 环境实测：登录取令牌 → 提交返回 202 `pending` → 轮询 `graded` → 外班读讲义 404、同班 200（记录：`reports/security-fix-log.md` 第四节）
 
 ## 6 复盘

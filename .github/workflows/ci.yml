@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade "pip==26.3" "setuptools==84.2.1"
+          python -m pip install -r requirements.txt pip-audit
+      - name: Unit and injection tests
+        run: make check
+      - name: Secret scan and dependency audit
+        run: make check-security

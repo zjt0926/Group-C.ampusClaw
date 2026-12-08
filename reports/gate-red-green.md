@@ -71,4 +71,4 @@ $ docker exec group-campusclaw-web-1 python -m pytest apitest -q
 
 - 红灯原文来自 2026-11-06 的实际输出，未改写；绿灯原文来自 2026-12-08 在重建后的 web 容器内实际输出。
 - `make check-security` 的 `audit-deps` 目标同时支持在无 web 容器时通过 `PYTHON` 指向已安装 `pip-audit` 的环境执行。
-- 目前 `make check` 仍只在本地入口执行，尚未接入 CI 与 `main` 分支保护；最终报告第 5 节如实标注这一层缺口。
+- 目前 `make check` 与 `make check-security` 已接入 `.github/workflows/ci.yml`（push 与 PR 触发）；`main` 分支保护仍需仓库管理员在 GitHub 设置，最终报告第 5 节如实标注这一层缺口。
