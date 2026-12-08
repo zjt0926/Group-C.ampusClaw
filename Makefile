@@ -1,7 +1,16 @@
-# 一键复查入口：SEC-05 密钥扫描 + SEC-06 依赖审计
-# 用法：make check-security（分项：make check-secrets / make audit-deps）
+# 一键复查入口：
+#   make check          全量接口/注入回归（含 apitest/cases）
+#   make check-security 密钥扫描 + 依赖审计（有命中或已知漏洞时退出码非 0）
+# 分项：make check-tests / make check-secrets / make audit-deps
 
-.PHONY: check-security check-secrets audit-deps
+PYTHON ?= python
+
+.PHONY: check check-tests check-security check-secrets audit-deps
+
+check: check-tests
+
+check-tests:
+	@$(PYTHON) -m pytest apitest -q
 
 check-security: check-secrets audit-deps
 

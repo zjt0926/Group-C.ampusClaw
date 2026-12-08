@@ -74,7 +74,19 @@ scan_secrets() {
 
 audit_deps() {
     if [ -z "$WEB_CONTAINER" ]; then
-        printf '依赖审计 …… 未执行（未找到 web 容器，请先 docker compose up -d）\n'
+        PYTHON_BIN="${PYTHON:-python}"
+        if "$PYTHON_BIN" -m pip_audit --version >/dev/null 2>&1; then
+            printf '依赖审计（本地环境 %s / pip-audit）……\n' "$PYTHON_BIN"
+            "$PYTHON_BIN" -m pip_audit
+            code=$?
+            if [ "$code" -eq 0 ]; then
+                printf '依赖审计 …… 通过（0 漏洞）\n'
+            else
+                printf '依赖审计 …… 发现已知漏洞（退出码 %s）\n' "$code"
+            fi
+            return "$code"
+        fi
+        printf '依赖审计 …… 未执行（未找到 web 容器，本机也无 pip-audit；请 docker compose up -d 或设置 PYTHON）\n'
         return 2
     fi
     printf '依赖审计（%s / pip-audit）……\n' "$WEB_CONTAINER"
