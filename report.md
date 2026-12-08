@@ -23,7 +23,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 - 接口用例：`apitest/` 下 6 个文件 + `apitest/cases/test_injection.py` 共 41 个用例——幂等提交、截止后 409、跨班 404、学生越权 403、参数非法 400、错题讲解缓存、学情聚合与脱敏、SQL 注入/XSS/CSRF 反例
 - 评审记录：`reports/review-01.md`（独立复现）、`reports/review-02.md`（AI 自审）、`reports/review-03.md`（脚本复现）、`reports/security-precheck.md`、`reports/security-baseline.md`
 - 高风险三查记录：`reports/risk-concurrency.md`、`reports/risk-transaction.md`、`reports/risk-authz.md`——用例设计、判据、实测输出
-- 修复与实验记录：`reports/security-fix-log.md`、`reports/gate-red-green.md`、`reports/sec08-experiment.md`、`reports/rework-01.md`
+- 修复与实验记录：`reports/security-fix-log.md`、`reports/gate-red-green.md`、`reports/sec08-experiment.md`、`reports/rework-01.md`、`reports/injection-cases.md`（SQL 注入、XSS、CSRF 三段式）
 - 验证命令编排：`Makefile` 的 `make check`、`make check-security`、`make check-secrets`、`make audit-deps`；底层为 `scripts/check_security.sh`；合规检查为 `scripts/check_compliance.py`
 - 提示词注入素材：`reports/sec08-materials/lecture-prompt-injection.md` 与 `questions.md`——1 份嵌入注入指令的讲义、3 条诱导提问
 - README：仓库根目录 `README.md`——启动、测试账号、验收命令与已知限制
@@ -62,7 +62,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 
 - 验证命令：`make check` 执行 41 个接口/注入用例，`41 passed in 66.40s`，退出码 0；`make check-security` 的依赖审计复测为 `No known vulnerabilities found`（0 漏洞），密钥扫描 0 命中。先红后绿的原文与提交号见 `reports/gate-red-green.md`，逐条修复对照见 `reports/security-fix-log.md`
 - 现状补充：仓库已有 `make check` 与 `make check-security` 两个本地入口，但仍没有 `.github/workflows` 与 `main` 分支保护配置；「命令 → CI → 主干保护」这条链只完成了本地一层
-- 演示录屏：按课程要求录制后上传百度网盘或北大网盘，链接填在报告开头；录屏内容为依次执行报告中的验证命令并展示结果，再登录系统走一遍教师发布作业/改分与学生交作业/看错题的主流程；四步走查路径为登录取令牌 → 提交返回 202 → 轮询 graded → 外班读讲义 404
+- 演示录屏：按课程要求录制后上传百度网盘或北大网盘，链接填在报告开头；录屏内容为依次执行报告中的验证命令并展示结果，再登录系统走一遍教师发布作业/改分与学生交作业/看错题的主流程；四步走查路径已在 Docker 环境实测：登录取令牌 → 提交返回 202 `pending` → 轮询 `graded` → 外班读讲义 404、同班 200（记录：`reports/security-fix-log.md` 第四节）
 
 ## 6 复盘
 
