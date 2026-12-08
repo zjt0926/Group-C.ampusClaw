@@ -132,13 +132,14 @@ set CELERY_ALWAYS_EAGER=1      # PowerShell: $env:CELERY_ALWAYS_EAGER="1"
 ### 7.5 验收命令
 
 ```bash
-python scripts/check_compliance.py --base-url http://localhost:8000
+make check
 make check-security
+python scripts/check_compliance.py --base-url http://localhost:8000
 ```
 
-`check_compliance.py` 按 5 条合规检查点输出 `PASS / FAIL / UNEXECUTED`；未执行项不会被标记为通过。
+`make check` 跑 `apitest/` 全部接口用例与 `apitest/cases/` 注入反例；`check_compliance.py` 按 5 条合规检查点输出 `PASS / FAIL / UNEXECUTED`，未执行项不会被标记为通过。
 
-`make check-security` 一键复查安全基线（SEC-05 密钥扫描 + SEC-06 依赖审计），分项为 `make check-secrets` / `make audit-deps`。无 GNU Make 时等价执行 `sh scripts/check_security.sh`；依赖审计要求容器已 `docker compose up -d`，发现已知漏洞时退出码非 0。
+`make check-security` 一键复查安全基线（SEC-05 密钥扫描 + SEC-06 依赖审计），分项为 `make check-secrets` / `make audit-deps`。无 GNU Make 时等价执行 `sh scripts/check_security.sh`；依赖审计优先在 web 容器内执行，容器未启动时可把 `PYTHON` 指向已安装 `pip-audit` 的环境，发现已知漏洞时退出码非 0。
 
 ### 7.6 已知限制
 

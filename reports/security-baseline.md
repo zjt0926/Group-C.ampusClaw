@@ -216,3 +216,52 @@ make: *** [Makefile:12: audit-deps] Error 1
 - 容器未启动时依赖审计直接报「未执行」，不会把没跑过的检查记为通过。
 
 > 注（Windows 本机）：GNU Make 4.4.1 通过 `winget install --id ezwinports.make -e` 安装，`make check-security` 已在真实 make 下实跑（输出见上）。本机 PATH 过长时，子进程中的 PATH 会被截断导致找不到 `docker`，脚本已按 Docker Desktop 常见安装位置兜底后再调用。`docker logs` 读取 stdin 时需 `2>&1`，否则 stderr 不参与扫描。
+
+---
+
+## 四、第 9 课修复后复测（2026-12-08）
+
+> 修复提交：`203a5f9`、`cd76ed3`（依赖升级）、`2c069ec`（make check 入口）
+> 环境：重建后的 Docker Compose 四容器（web / worker / db / redis）；另在干净虚拟环境复核
+
+### 4.1 依赖审计
+
+```bash
+$ make check-security
+扫描提交历史 …… 通过（0 命中）
+扫描前端产物 …… 通过（0 命中）
+扫描运行日志 …… 通过（0 命中）
+依赖审计（group-campusclaw-web-1 / pip-audit）……
+No known vulnerabilities found
+依赖审计 …… 通过（0 漏洞）
+（退出码 0）
+```
+
+容器内安装版本核对：
+
+```
+Flask==3.1.3
+Werkzeug==3.1.9
+PyJWT==2.15.0
+requests==2.33.0
+python-dotenv==1.2.2
+pytest==9.0.3
+pip==26.3
+setuptools==84.2.1
+```
+
+### 4.2 密钥扫描
+
+```bash
+PAT='sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|SECRET_KEY=[0-9a-fA-F]{32,}|JWT_SECRET=[0-9a-fA-F]{32,}'
+git rev-list --all | while read rev; do git grep -n -E "$PAT" "$rev"; done
+grep -rInE "$PAT" app/static app/templates
+for c in group-campusclaw-web-1 group-campusclaw-worker-1; do docker logs "$c" 2>&1 | grep -nE "$PAT"; done
+```
+
+结果：提交历史 0 命中，前端产物 0 命中，web/worker 运行日志 0 命中。
+
+### 4.3 判定
+
+SEC-05 保持绿；SEC-06 由红转绿（55 条已知漏洞 → 0 条）。先红后绿原文与提交号见 `reports/gate-red-green.md`。
+
