@@ -757,7 +757,12 @@
           values: item.points.map(function (point) { return point.count; })
         };
       }), { format: function (value) { return String(Math.round(value)); }, minMax: 1 });
-      drawBarChart('chart-skill-errors', (data.skills || []).slice(0, 3), {
+      const errorRows = ['tutor_hint', 'homework_grade', 'wrong_explain']
+        .map(function (skill) {
+          return (data.skills || []).find(function (item) { return item.skill === skill; });
+        })
+        .filter(Boolean);
+      drawBarChart('chart-skill-errors', errorRows, {
         format: function (value) { return (value * 100).toFixed(1) + '%'; },
         minMax: 0.02
       });
