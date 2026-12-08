@@ -74,3 +74,13 @@ def test_denied_write_is_logged_with_target(teacher_client, student_client):
     assert denied
     assert denied[0]["target"] == "submission:1"
     assert denied[0]["status"] == "failed"
+
+    uid = denied[0]["user_id"]
+    assert uid, denied[0]
+    windowed_response = teacher_client.get(
+        f"/api/teacher/audit?status=failed&user_id={uid}"
+        "&start=2000-01-01T00:00:00&end=2100-01-01T00:00:00"
+    )
+    assert windowed_response.status_code == 200, windowed_response.get_json()
+    windowed = windowed_response.get_json()["items"]
+    assert any(item["id"] == denied[0]["id"] for item in windowed)

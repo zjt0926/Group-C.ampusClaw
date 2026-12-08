@@ -55,12 +55,14 @@ def overall(class_id):
     }
 
 
-def list_logs(class_id, skill=None, status=None, start=None, end=None, page=1, page_size=20):
+def list_logs(class_id, skill=None, status=None, start=None, end=None, page=1, page_size=20, user_id=None):
     query = AuditLog.query.filter(AuditLog.class_id == class_id)
     if skill:
         query = query.filter(AuditLog.skill == skill)
     if status:
         query = query.filter(AuditLog.status == status)
+    if user_id:
+        query = query.filter(AuditLog.user_id == user_id)
     if start:
         query = query.filter(AuditLog.created_at >= start)
     if end:

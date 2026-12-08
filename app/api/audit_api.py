@@ -33,10 +33,11 @@ def audit_logs():
         return json_error("时间格式不合法", 400, "invalid_time")
     page = request.args.get("page", 1)
     page_size = request.args.get("page_size", 20)
+    user_raw = request.args.get("user_id")
     try:
         page = int(page)
         page_size = int(page_size)
     except ValueError:
         return json_error("分页参数不合法", 400, "invalid_pagination")
-    data = list_logs(g.current_user.class_id, skill, status, start, end, page, page_size)
+    data = list_logs(g.current_user.class_id, skill, status, start, end, page, page_size, user_raw or None)
     return jsonify(data)
