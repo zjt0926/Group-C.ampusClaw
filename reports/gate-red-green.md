@@ -25,6 +25,8 @@ make: *** [Makefile:12: audit-deps] Error 1
 
 ## 二、绿灯：升级后复测
 
+修复前基线：在升级依赖后的干净环境跑 `pytest apitest`，结果为 `1 failed, 36 passed`，失败点是 SSE 生成器在会话关闭后访问 `assistant.id`；该回归已在 `07d3ace` 中修复。
+
 `requirements.txt` 已升级到修复版本（提交 `203a5f9`），`Dockerfile` 在安装依赖前升级 `pip==26.3`、`setuptools==84.2.1`（提交 `cd76ed3`）：Flask 3.1.3、Werkzeug 3.1.9、PyJWT 2.15.0、requests 2.33.0、python-dotenv 1.2.2、pytest 9.0.3。
 
 重建 web/worker 容器后，在真实 Docker 环境执行：
