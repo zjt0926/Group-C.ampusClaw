@@ -29,11 +29,20 @@
       .replace(/'/g, '&#39;');
   };
 
+  CC.csrfToken = function () {
+    const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+  };
+
   CC.api = async function (path, options) {
     const opts = Object.assign({ method: 'GET', credentials: 'same-origin' }, options || {});
     if (opts.body && typeof opts.body !== 'string') {
       opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
       opts.body = JSON.stringify(opts.body);
+    }
+    const method = String(opts.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+      opts.headers = Object.assign({}, opts.headers || {}, { 'X-CSRF-Token': CC.csrfToken() });
     }
     const response = await fetch(path, opts);
     let data = {};

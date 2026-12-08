@@ -1,4 +1,6 @@
 import functools
+import hmac
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -6,6 +8,11 @@ from flask import current_app, g, jsonify, redirect, request, url_for
 
 from .extensions import db
 from .models import SUBJECTS, User
+
+CSRF_COOKIE = "csrf_token"
+CSRF_HEADER = "X-CSRF-Token"
+CSRF_EXEMPT_PATHS = {"/api/auth/login"}
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
 def create_access_token(user):
@@ -102,3 +109,26 @@ def valid_subject(subject):
 def class_id_of(user):
     """班级只来自登录会话，请求参数中的 class_id 一律忽略。"""
     return user.class_id
+
+
+def issue_csrf_token():
+    return secrets.token_urlsafe(32)
+
+
+def validate_csrf():
+    """双提交 Cookie：写请求必须同时带 Cookie 与 X-CSRF-Token 头。
+
+    未登录请求不在这里拦截，仍由 login_required / role_required 返回 401，
+    避免把「没登录」误报成「CSRF 失败」。
+    """
+    if request.method in SAFE_METHODS or not request.path.startswith("/api/"):
+        return None
+    if request.path in CSRF_EXEMPT_PATHS:
+        return None
+    if getattr(g, "current_user", None) is None:
+        return None
+    cookie_token = request.cookies.get(CSRF_COOKIE) or ""
+    header_token = request.headers.get(CSRF_HEADER) or ""
+    if not cookie_token or not header_token or not hmac.compare_digest(cookie_token, header_token):
+        return json_error("CSRF 校验失败，请刷新页面后重试", 403, "csrf_failed")
+    return None

@@ -51,6 +51,14 @@ def login(client, username, password=PASSWORD):
     return client.post("/api/auth/login", json={"username": username, "password": password})
 
 
+def attach_csrf(client):
+    """测试客户端复用登录后的 CSRF Cookie，写请求自动带同值请求头。"""
+    cookie = client.get_cookie("csrf_token")
+    if cookie:
+        client.environ_base["HTTP_X_CSRF_TOKEN"] = cookie.value
+    return client
+
+
 @pytest.fixture()
 def anon_client(app):
     return app.test_client()
@@ -61,7 +69,7 @@ def teacher_client(app):
     client = app.test_client()
     response = login(client, "teacher_a")
     assert response.status_code == 200
-    return client
+    return attach_csrf(client)
 
 
 @pytest.fixture()
@@ -69,7 +77,7 @@ def student_client(app):
     client = app.test_client()
     response = login(client, "student_a1")
     assert response.status_code == 200
-    return client
+    return attach_csrf(client)
 
 
 @pytest.fixture()
@@ -77,7 +85,7 @@ def student2_client(app):
     client = app.test_client()
     response = login(client, "student_a2")
     assert response.status_code == 200
-    return client
+    return attach_csrf(client)
 
 
 @pytest.fixture()
@@ -85,4 +93,4 @@ def b_client(app):
     client = app.test_client()
     response = login(client, "student_b1")
     assert response.status_code == 200
-    return client
+    return attach_csrf(client)

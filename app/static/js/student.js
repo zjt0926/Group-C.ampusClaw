@@ -326,7 +326,7 @@
       const response = await fetch('/api/chat', {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CC.csrfToken() },
         body: JSON.stringify({ subject: state.chatSubject, message: message })
       });
       if (!response.ok) {

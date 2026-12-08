@@ -22,6 +22,7 @@ def logout():
     target = request.args.get("next") or "/login"
     response = make_response(redirect(target))
     response.delete_cookie("access_token")
+    response.delete_cookie("csrf_token")
     return response
 
 

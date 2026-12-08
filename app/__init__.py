@@ -5,7 +5,7 @@ from datetime import datetime
 from flask import Flask, g, jsonify, render_template, request
 
 from .audit import audit_failure_count, record_api
-from .auth import load_current_user
+from .auth import load_current_user, validate_csrf
 from .config import Config
 from .extensions import db
 from .models import SUBJECTS, SUBJECT_ICONS
@@ -66,6 +66,7 @@ def create_app(config_object=Config):
         g.audit_started_at = time.perf_counter()
         g.audit_error = False
         g.current_user = load_current_user()
+        return validate_csrf()
 
     @app.after_request
     def after_request(response):

@@ -1,6 +1,6 @@
 from werkzeug.security import generate_password_hash
 
-from .conftest import login
+from .conftest import attach_csrf, login
 
 
 def _submissions(client, subject="数学"):
@@ -151,6 +151,7 @@ def test_override_permissions(teacher_client, student_client, anon_client, app):
     _make_teacher_b(app)
     other = app.test_client()
     assert login(other, "teacher_b").status_code == 200
+    attach_csrf(other)
     response = other.patch(url, json={"teacher_score": 99, "teacher_comment": "跨班"})
     assert response.status_code == 404
     assert response.get_json()["error_code"] == "not_found"

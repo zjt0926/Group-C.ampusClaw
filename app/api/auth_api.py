@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import Blueprint, current_app, g, jsonify, make_response, request
 from werkzeug.security import check_password_hash
 
-from ..auth import create_access_token, json_error, login_required
+from ..auth import create_access_token, issue_csrf_token, json_error, login_required
 from ..extensions import db
 from ..models import User
 
@@ -34,6 +34,14 @@ def login():
         samesite="Lax",
         secure=current_app.config["COOKIE_SECURE"],
     )
+    response.set_cookie(
+        "csrf_token",
+        issue_csrf_token(),
+        max_age=current_app.config["JWT_MAX_AGE"],
+        httponly=False,
+        samesite="Lax",
+        secure=current_app.config["COOKIE_SECURE"],
+    )
     return response
 
 
@@ -41,6 +49,7 @@ def login():
 def logout():
     response = make_response(jsonify({"ok": True}))
     response.delete_cookie("access_token")
+    response.delete_cookie("csrf_token")
     return response
 
 
