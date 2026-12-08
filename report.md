@@ -24,7 +24,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 - 评审记录：`reports/review-01.md`（独立复现）、`reports/review-02.md`（AI 自审）、`reports/review-03.md`（脚本复现）、`reports/security-precheck.md`、`reports/security-baseline.md`
 - 高风险三查记录：`reports/risk-concurrency.md`、`reports/risk-transaction.md`、`reports/risk-authz.md`——用例设计、判据、实测输出
 - 修复与实验记录：`reports/security-fix-log.md`、`reports/gate-red-green.md`、`reports/sec08-experiment.md`、`reports/rework-01.md`、`reports/injection-cases.md`（SQL 注入、XSS、CSRF 三段式）
-- 第 10 课交付记录：`reports/traceability.md`（场景→用例矩阵与命令盘点）、`reports/container-check.md`（多阶段镜像与换目录一键启动）、`reports/observability.md`（指标口径与面板）、`reports/alert-drill.md`（告警真实触发）、`reports/bench.md`（k6 两轮与饱和点）、`reports/h5-walkthrough.md`（H5 四步与审计七列）
+- 第 10 课交付记录：`reports/traceability.md`（场景→用例矩阵与命令盘点）、`reports/container-check.md`（多阶段镜像与换目录一键启动）、`reports/observability.md`（指标口径与面板）、`reports/alert-drill.md`（告警真实触发）、`reports/bench.md`（k6 两轮与饱和点）、`reports/h5-walkthrough.md`（H5 四步与审计七列）、`reports/pipeline.md`（推送即构建与镜像反查）
 - 观测与压测脚本：`app/observability.py`、`scripts/alert_eval.py`、`scripts/alert_sink.py`、`scripts/alert_drill.py`、`scripts/walkthrough.py`、`scripts/seed_bench.py`、`bench/k6/{submit,query,search}.js`
 - AI 规则文件：`AGENTS.md` 与 `.cursor/rules/campusclaw-review.mdc`——七类核查问题、手段（AI 自审 / 脚本 / 人工确认）与证据位置
 - 验证命令编排：`Makefile` 的 `make check`、`make check-security`、`make check-secrets`、`make audit-deps`；底层为 `scripts/check_security.sh`；合规检查为 `scripts/check_compliance.py`
@@ -67,7 +67,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 ## 5 门禁与演示
 
 - 验证命令：`make check` 执行 51 个接口/注入/技能行为/H5 用例，`51 passed in 73.04s`，退出码 0；`make check-security` 的依赖审计复测为 `No known vulnerabilities found`（0 漏洞），密钥扫描三段 0 命中；`python scripts/check_compliance.py` 输出 `PASS 5 / FAIL 0 / UNEXECUTED 0`。先红后绿的原文与提交号见 `reports/gate-red-green.md`，逐条修复对照见 `reports/security-fix-log.md`
-- 容器与流水线：多阶段镜像内 `app/` 无 `.py` 源码、无构建工具，镜像标签为提交编号并写入 revision 标签；换目录 `docker compose up -d --build` 四容器 healthy（记录 `reports/container-check.md`）。`.github/workflows/ci.yml` 在 push/PR 上执行 `make check` → `make check-security` → 构建并推送 `ghcr.io/<owner>/campusclaw:<commit>`，冒烟测试后反查 revision；`main` 分支保护仍需仓库管理员设置，本报告不把它写成已完成
+- 容器与流水线：多阶段镜像内 `app/` 无 `.py` 源码、无构建工具，镜像标签为提交编号并写入 revision 标签；换目录 `docker compose up -d --build` 四容器 healthy（记录 `reports/container-check.md`）。`.github/workflows/ci.yml` 在 push/PR 上执行 `make check` → `make check-security` → 构建并推送 `ghcr.io/zjt0926/campusclaw:<commit>`；2026-12-08 推送 `7ed553e` 后运行 `48063342722` 两个 job 均 success，冒烟测试与 revision 反查步骤通过（记录 `reports/pipeline.md`）；`main` 分支保护仍需仓库管理员设置，本报告不把它写成已完成
 - 观测与压测：教师审计页三张图（三技能调用量 / 每技能错误率 / P95 与队列深度）实测非空；告警在坏网关演练第 125 秒真实送达（`reports/alert-drill.md`）。k6 同脚本同参数两轮：检索吞吐 5.07→200.1 /s、P95 3.15 s→53.11 ms，归因为检索缓存；提交接口饱和点约 100 /s，批改吞吐由 worker 并发决定（`reports/bench.md`）
 - H5 四步：移动 UA + Bearer 令牌完成登录取令牌 → 提交 202 `pending` → 轮询 `grading → graded` → 外班读讲义 404，跨域预检 200；审计表可查到对应七列（记录 `reports/h5-walkthrough.md`）。物理手机未实测，报告不声称已做
 - 演示录屏：按课程要求录制后上传百度网盘或北大网盘，链接填在报告开头；录屏内容为依次执行报告中的验证命令并展示结果，再登录系统走一遍教师发布作业/改分与学生交作业/看错题的主流程
