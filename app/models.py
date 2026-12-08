@@ -350,6 +350,7 @@ class AuditLog(db.Model):
     user_id = db.Column(db.String(48), nullable=True, index=True)
     skill = db.Column(db.String(48), nullable=True, index=True)
     action = db.Column(db.String(200), nullable=False, default="")
+    target = db.Column(db.String(200), nullable=True)
     params = db.Column(db.Text, nullable=True)
     status = db.Column(db.String(16), nullable=False, default="success")
     duration_ms = db.Column(db.Integer, default=0)
@@ -363,6 +364,7 @@ class AuditLog(db.Model):
             "user_id": self.user_id,
             "skill": self.skill,
             "action": self.action,
+            "target": self.target,
             "params": _json_load(self.params, {}),
             "status": self.status,
             "duration_ms": self.duration_ms,

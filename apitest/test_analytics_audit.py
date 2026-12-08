@@ -71,7 +71,7 @@ def test_audit_middleware_records_success_and_failure(student_client, teacher_cl
     skills = {item["skill"]: item for item in summary["skills"]}
     assert "tutor_hint" in skills
     assert skills["tutor_hint"]["count"] >= 1
-    assert skills["tutor_hint"]["tokens"] is None
+    assert skills["tutor_hint"]["tokens"] > 0
     assert summary["overall"]["total"] >= 2
     assert summary["overall"]["failures"] >= 1
     assert "tutor_hint" in summary["overall"]["skills"]
@@ -80,10 +80,12 @@ def test_audit_middleware_records_success_and_failure(student_client, teacher_cl
     assert logs["total"] >= 1
     assert {item["status"] for item in logs["items"]} == {"failed"}
     assert any(item["action"] == "GET /api/wrong-questions" for item in logs["items"])
+    assert all(item.get("target") for item in logs["items"])
 
     filtered = teacher_client.get("/api/teacher/audit?skill=tutor_hint").get_json()
     assert filtered["total"] >= 1
     assert {item["skill"] for item in filtered["items"]} == {"tutor_hint"}
+    assert all(item.get("target") for item in filtered["items"])
 
 
 def test_audit_masks_secrets_and_truncates_long_text(teacher_client, student_client):

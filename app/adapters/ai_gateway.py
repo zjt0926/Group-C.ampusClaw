@@ -102,6 +102,12 @@ def _source_items(hits):
     ]
 
 
+def _estimate_tokens(*texts):
+    """本地演示模式没有网关 usage，用字符数估算一个可审计的用量值。"""
+    chars = sum(len(str(text or "")) for text in texts)
+    return max(1, chars // 2)
+
+
 def _no_hit_note(hits):
     return "本班知识库未命中讲义。" if not hits else ""
 
@@ -188,7 +194,7 @@ def _mock_grade(assignment, content, hits):
         "comment": comment,
         "evidence": _source_items(hits),
         "is_wrong": is_wrong,
-        "tokens": None,
+        "tokens": _estimate_tokens(assignment.title, assignment.description, content, comment),
         "mode": "local-demo",
     }
 
@@ -264,7 +270,7 @@ def explain_wrong_question(question, hits):
         "knowledge_points": kp,
         "advice": advice,
         "no_hit": not hits,
-        "tokens": None,
+        "tokens": _estimate_tokens(question.question_text, question.my_answer, error, advice),
         "mode": "local-demo",
     }
 
@@ -305,7 +311,7 @@ def tutor_reply(question, hits, skill_enabled):
             "先整理题目条件，再选择合适的公式或方法，最后代入计算并检验结果。\n"
             "本回答依据本班讲义内容生成。"
         )
-    return text, None, "local-demo"
+    return text, _estimate_tokens(question, text), "local-demo"
 
 
 def care_reply(message):
@@ -343,7 +349,7 @@ def care_reply(message):
             "你好，这里是你的学习空间。你可以说说今天的状态，比如哪一科让你最有压力，"
             "或者哪件事让你开心。我会先听你说，不急着给结论。"
         )
-    return text, None, "local-demo"
+    return text, _estimate_tokens(message, text), "local-demo"
 
 
 def learning_profile(stats, weak_topics):
@@ -386,7 +392,7 @@ def learning_profile(stats, weak_topics):
         "strengths": strong or [],
         "weaknesses": weak or [],
         "advice": advice,
-        "tokens": None,
+        "tokens": _estimate_tokens(json.dumps(stats, ensure_ascii=False), advice),
         "mode": "local-demo",
     }
 

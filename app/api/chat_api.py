@@ -105,6 +105,7 @@ def chat_stream():
     )
     db.session.add(assistant)
     db.session.commit()
+    assistant_id = assistant.id
 
     if mode != "fallback":
         record_skill(
@@ -133,7 +134,7 @@ def chat_stream():
             "event: done\ndata: "
             + json.dumps(
                 {
-                    "message_id": assistant.id,
+                    "message_id": assistant_id,
                     "skill": route_name,
                     "mode": mode,
                     "matched": bool(hits),

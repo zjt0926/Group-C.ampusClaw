@@ -57,6 +57,13 @@ def _write(entry):
         session.close()
 
 
+def _target_from_params(params):
+    for key, value in (params or {}).items():
+        if key.endswith("_id") and value is not None:
+            return f"{key[:-3]}:{value}"
+    return None
+
+
 def record_api(response):
     if not request.path.startswith("/api/"):
         return
@@ -81,12 +88,17 @@ def record_api(response):
                     params["body"] = sanitize_params(payload)
 
         rule = request.url_rule.rule if request.url_rule is not None else request.path
+        target_source = dict(request.view_args or {})
+        if isinstance(params.get("body"), dict):
+            target_source.update(params["body"])
+        target = _target_from_params(target_source)
         _write(
             {
                 "class_id": user.class_id if user else None,
                 "user_id": user.id if user else None,
                 "skill": None,
                 "action": f"{request.method} {rule}",
+                "target": target or request.path,
                 "params": json.dumps(params, ensure_ascii=False) if params else None,
                 "status": status,
                 "duration_ms": duration_ms,
@@ -98,12 +110,13 @@ def record_api(response):
         LOGGER.warning("审计中间件异常: %s", exc)
 
 
-def record_skill(user, skill, action, status, duration_ms, tokens=None, params=None):
+def record_skill(user, skill, action, status, duration_ms, tokens=None, params=None, target=None):
     entry = {
         "class_id": user.class_id if user else None,
         "user_id": user.id if user else None,
         "skill": skill,
         "action": action,
+        "target": target or _target_from_params(params) or f"{skill}:{action}",
         "params": json.dumps(sanitize_params(params or {}), ensure_ascii=False),
         "status": status,
         "duration_ms": int(duration_ms),
