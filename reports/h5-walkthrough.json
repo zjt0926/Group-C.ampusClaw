@@ -1,0 +1,26 @@
+{
+  "login": {
+    "user": "student_a1",
+    "token_prefix": "eyJhbGciOiJI..."
+  },
+  "submit": {
+    "status_code": 202,
+    "submission_id": 11421
+  },
+  "poll": {
+    "seen": [
+      "grading",
+      "graded"
+    ],
+    "final": "graded",
+    "ai_score": 68
+  },
+  "cross_class": {
+    "status_code": 404,
+    "material_id": 1
+  },
+  "cors": {
+    "status_code": 200,
+    "allow_origin": "http://h5.local"
+  }
+}

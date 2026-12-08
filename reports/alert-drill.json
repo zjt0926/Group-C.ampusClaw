@@ -1,0 +1,33 @@
+{
+  "duration_seconds": 180,
+  "failed_requests": 20,
+  "evaluations": [
+    {
+      "at_seconds": 76,
+      "exit_code": 0,
+      "output": "care_chat        total=0    error_rate=—        streak=0/2 ok\nhomework_grade   total=0    error_rate=—        streak=0/2 ok\ntutor_hint       total=9    error_rate=100.00%  streak=1/2 BREACH\nwrong_explain    total=0    error_rate=—        streak=0/2 ok"
+    },
+    {
+      "at_seconds": 134,
+      "exit_code": 3,
+      "output": "care_chat        total=0    error_rate=—        streak=0/2 ok\nhomework_grade   total=0    error_rate=—        streak=0/2 ok\ntutor_hint       total=15   error_rate=100.00%  streak=2/2 BREACH\nALERT {\"rule\": \"tutor_hint 错误率连续 2 次高于 1%\", \"skill\": \"tutor_hint\", \"label\": \"解题引导\", \"window_minutes\": 5, \"total\": 15, \"failures\": 15, \"error_rate\": 1.0, \"dashboard_url\": \"http://localhost:8000/teacher/audit\", \"fired_at\": \"2026-12-08T12:24:06.052165+00:00\", \"delivery_status\": 200}\nwrong_explain    total=0    error_rate=—        streak=0/2 ok"
+    }
+  ],
+  "deliveries": [
+    {
+      "received_at": "2026-12-08T12:24:06.057792+00:00",
+      "path": "/alert",
+      "payload": {
+        "rule": "tutor_hint 错误率连续 2 次高于 1%",
+        "skill": "tutor_hint",
+        "label": "解题引导",
+        "window_minutes": 5,
+        "total": 15,
+        "failures": 15,
+        "error_rate": 1.0,
+        "dashboard_url": "http://localhost:8000/teacher/audit",
+        "fired_at": "2026-12-08T12:24:06.052165+00:00"
+      }
+    }
+  ]
+}

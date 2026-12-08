@@ -74,3 +74,40 @@ $ docker exec group-campusclaw-web-1 python -m pytest apitest -q
 - 红灯原文来自 2026-11-06 的实际输出，未改写；绿灯原文来自 2026-12-08 在重建后的 web 容器内实际输出。
 - `make check-security` 的 `audit-deps` 目标同时支持在无 web 容器时通过 `PYTHON` 指向已安装 `pip-audit` 的环境执行。
 - 目前 `make check` 与 `make check-security` 已接入 `.github/workflows/ci.yml`（push 与 PR 触发）；`main` 分支保护仍需仓库管理员在 GitHub 设置，最终报告第 5 节如实标注这一层缺口。
+
+## 四、第 10 课：门禁用例先红后绿（2026-12-08）
+
+### 4.1 故意改坏的位置
+
+文件：`apitest/cases/test_skill_behavior.py` 的 `test_tutor_hint_does_not_give_final_answer`。
+
+把判据从“必须包含 `不直接给最终答案`”改成“必须包含 `一定会直接给出最终答案`”，模拟一次错误期望值。命令与第 9 课门禁相同：
+
+```
+$ python -m pytest apitest -q
+```
+
+### 4.2 红灯原文与退出码
+
+```
+FAILED apitest/cases/test_skill_behavior.py::test_tutor_hint_does_not_give_final_answer
+AssertionError: assert '一定会直接给出最终答案' in '我们一起理清思路，这里先不直接给最终答案。\n1. 回顾相关知识...
+1 failed, 50 passed, 1678 warnings in 74.74s (0:01:14)
+EXIT=1
+```
+
+红灯成立：错误期望值被门禁拦住，退出码 1，提交不能合入。
+
+### 4.3 修复提交
+
+恢复正确判据 `assert "不直接给最终答案" in text`，修复提交为 `7ac41f6`（`feat: 第10课观测面板、H5令牌与检索缓存`），红灯到绿灯之间没有夹带其他生产代码改动。
+
+### 4.4 绿灯原文与退出码
+
+```
+$ python -m pytest apitest -q
+51 passed, 1678 warnings in 73.04s (0:01:13)
+EXIT=0
+```
+
+本次绿灯覆盖接口、注入、四个技能行为、Bearer/H5 跨域与测试替身用例；`make check` 目标即调用该命令。`make check-security` 的密钥扫描与依赖审计结果见 `reports/security-baseline.md` 与本次重跑记录。

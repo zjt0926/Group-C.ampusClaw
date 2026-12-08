@@ -1,0 +1,1 @@
+{"received_at": "2026-12-08T12:24:06.057792+00:00", "path": "/alert", "payload": {"rule": "tutor_hint 错误率连续 2 次高于 1%", "skill": "tutor_hint", "label": "解题引导", "window_minutes": 5, "total": 15, "failures": 15, "error_rate": 1.0, "dashboard_url": "http://localhost:8000/teacher/audit", "fired_at": "2026-12-08T12:24:06.052165+00:00"}}
