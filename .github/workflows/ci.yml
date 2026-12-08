@@ -14,11 +14,12 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install dependencies
+      - name: Create clean environment
         run: |
-          python -m pip install --upgrade "pip==26.3" "setuptools==84.2.1"
-          python -m pip install -r requirements.txt pip-audit
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade "pip==26.3" "setuptools==84.2.1"
+          .venv/bin/python -m pip install -r requirements.txt pip-audit
       - name: Unit and injection tests
-        run: make check
+        run: make check PYTHON=.venv/bin/python
       - name: Secret scan and dependency audit
-        run: make check-security
+        run: PYTHON=.venv/bin/python make check-security
