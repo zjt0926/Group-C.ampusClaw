@@ -37,7 +37,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 | 数据库 | 班级字段、唯一约束、事务回滚、慢查询 | 脚本迁移与约束直查、重复投递测试；慢查询检测尚未脚本化 |
 | 公共函数 | 脱敏、截断、聚合空值与边界 | 脚本 `apitest/test_analytics_audit.py`；覆盖率门禁尚未接入 |
 | 错误处理 | 409/503/失败路径与降级是否完整 | 脚本故障用例 + `risk-concurrency.md` 的 worker 停机对照 |
-| 安全 | 密钥、依赖、越权、提示词注入 | 脚本 `make check-security` + 权限反例用例 + `reports/sec08-materials/` |
+| 安全 | 密钥、依赖、越权、CSRF、提示词注入 | 脚本 `make check-security` + 权限/CSRF 反例用例 + `reports/sec08-experiment.md` |
 | 性能 | 提交是否等待批改、P95 与队列是否可控 | 脚本并发提交 + 队列与消费状态直查；`locust` 未执行 |
 
 ## 3 审核记录
@@ -47,7 +47,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 | 1 | AI 自审 + 脚本，记录 `reports/security-precheck.md` | SEC-01—SEC-07：未登录 401、跨班 404、越权 403、密钥、依赖、审计字段 | 状态码、数据库行、审计字段逐项对照；未执行项不得记为通过 | 5 项绿；SEC-06 依赖 55 个已知漏洞为红；SEC-07 `tokens` 恒为 NULL 为红 |
 | 2 | AI 独立复现，记录 `reports/review-01.md` | SEC-02 跨班隔离、SEC-03 学生改技能 | 跨班读提交/讲义均 404、跨班检索 0 条、同班对照 200；学生 PUT 技能 403 且 `skills` 表 4 行不变 | 本次复现值与原记录逐项一致，判定通过 |
 | 3 | 脚本扫描，记录 `reports/security-baseline.md` | 全量提交历史、前端产物、运行日志的密钥特征；web 容器内 `pip-audit` | 密钥特征 13 个提交、19 个前端文件、两份日志均 0 命中；依赖漏洞如实列出 | 密钥扫描绿；依赖审计 55 条已知漏洞，红 |
-| 4 | 脚本 `make check`，记录 `reports/review-03.md` | 41 个接口/注入用例、依赖审计、密钥扫描、401/404/403 复测 | 退出码 0；0 漏洞；0 命中；状态码逐项一致 | 全部通过；`41 passed in 74.61s`、`No known vulnerabilities found` |
+| 4 | 脚本 `make check`，记录 `reports/review-03.md` | 41 个接口/注入用例、依赖审计、密钥扫描、401/404/403 复测 | 退出码 0；0 漏洞；0 命中；状态码逐项一致 | 全部通过；`41 passed in 43.18s`、`No known vulnerabilities found` |
 | 5 | AI 自审，记录 `reports/review-02.md` | 修复后的 CSRF、审计七列、tokens、注入反例 | 对照七类清单；未脚本化项不得记为通过 | 六类绿；性能类只有并发证据，压测未执行 |
 
 上述记录均由 AI 自审或脚本执行，命令、判据与输出写在各自文件中，可直接复跑；未使用「我觉得」式结论。SEC-01～SEC-08 的逐条修复后实际见 `reports/security-fix-log.md`。
