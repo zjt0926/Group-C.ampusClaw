@@ -30,7 +30,7 @@ make check-security        # 密钥扫描 + pip-audit，高危 0 条
 python scripts/check_compliance.py --base-url http://localhost:8000
 ```
 
-第 10 课新增：
+交付验证阶段新增：
 
 ```bash
 curl http://localhost:8000/metrics

@@ -1,4 +1,4 @@
-"""第 9 课新增反例：SQL 注入、XSS、CSRF，以及越权写审计。"""
+"""安全收口阶段新增反例：SQL 注入、XSS、CSRF，以及越权写审计。"""
 from pathlib import Path
 
 

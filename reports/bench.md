@@ -1,4 +1,4 @@
-# 压测与改进 · 第 10 课
+# 压测与改进 · 交付验证阶段
 
 > 记录日期：2026-12-08
 > 脚本：`bench/k6/submit.js`、`query.js`、`search.js`（参数全部走环境变量）
@@ -21,7 +21,7 @@
 2. **复合索引（未观察到收益）**：迁移 `0003_search_indexes` 增加 `material_chunks(class_id, subject)` 与 `submissions(status, created_at)`。A→B 检索吞吐没有提升，原因是瓶颈在 Python 逐条分词打分，数据库取数不是主要成本；索引保留用于队列深度统计与后续数据量增长，但不把它写成“已提速”。
 3. **连接池与 Celery 应用复用（稳定性修复）**：压测初期出现 `FATAL: too many clients already`，查询/提交错误率 0.03%—0.06%。根因是 Celery 每个任务都 `create_app()`，每次新建引擎与连接池。改为每个子进程只建一次 app，并把 PostgreSQL 连接池限制为 `pool_size=3 / max_overflow=3`；修复后 C 轮错误率 0.00%。
 
-改进提交：`7ac41f6`（`feat: 第10课观测面板、H5令牌与检索缓存`，包含检索缓存、索引迁移、连接池与 Celery 应用复用）。
+改进提交：`7ac41f6`（检索缓存、索引迁移、连接池与 Celery 应用复用）。
 
 ## 三、饱和点（C 轮条件，10 秒一轮）
 

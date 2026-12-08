@@ -1,4 +1,4 @@
-"""第 10 课交付检查：Bearer 令牌、H5 跨域声明与审计七列。"""
+"""交付验证阶段检查：Bearer 令牌、H5 跨域声明与审计七列。"""
 
 
 def test_login_returns_bearer_token_that_works_without_csrf(app, student_client):

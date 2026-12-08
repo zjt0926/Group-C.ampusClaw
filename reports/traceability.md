@@ -1,4 +1,4 @@
-# 可追溯矩阵与命令盘点 · 第 10 课
+# 可追溯矩阵与命令盘点 · 交付验证阶段
 
 > 记录日期：2026-12-08
 > 目的：把规约场景逐条映射到可复跑的用例或脚本，空场景优先补；同时列清当前所有可重复执行命令。
@@ -36,7 +36,7 @@
 | 命令 | 覆盖内容 | 上一次执行 |
 | --- | --- | --- |
 | `make check`（等价 `python -m pytest apitest -q`） | 全量接口/注入/行为用例，退出码 0 为绿 | 2026-12-08，见 `reports/gate-red-green.md` 第 5 节 |
-| `make check-security` | 密钥扫描 + `pip-audit` 依赖审计 | 2026-12-08，见第 9 课 `reports/security-baseline.md`；第 10 课重跑记录见 `reports/gate-red-green.md` |
+| `make check-security` | 密钥扫描 + `pip-audit` 依赖审计 | 2026-12-08，见 `reports/security-baseline.md`（安全收口阶段）；复测记录见 `reports/gate-red-green.md` |
 | `python -m pytest apitest/test_submissions.py -q` | 异步三条判据：202、pending→graded、响应不带分数 | 2026-12-08 |
 | `python scripts/walkthrough.py --mode async` | 真实服务异步四步：登录 → 202 → 轮询 graded → 外班 404 | 2026-12-08，见 `reports/h5-walkthrough.md` |
 | `python scripts/check_compliance.py --base-url http://localhost:8000` | 合规五条逐条点核 | 2026-12-08 |
@@ -50,6 +50,6 @@
 ## 四、仍缺自动化守卫的场景
 
 - 真实 3 名使用者反馈：按本次任务约定不处理，未生成虚构记录。
-- 最终验收四步的组内人工交叉评审：本次没有另一位组员现场复走，未写成已完成；仓库内 `reports/review-04-peer.md` 是既有安全预检的交叉评审，不等同于第 10 课四步走查。
+- 最终验收四步的组内人工交叉评审：本次没有另一位组员现场复走，未写成已完成；仓库内 `reports/review-04-peer.md` 是既有安全预检的交叉评审，不等同于交付验证阶段四步走查。
 - 物理手机浏览器：以 H5 令牌 + 跨域声明 + 移动 UA 脚本走查替代，见 `reports/h5-walkthrough.md`；未声称在真实手机上执行。
 - `main` 分支保护：需要 GitHub 仓库管理员开启，仓库内无法自证；CI 配置已入库并真实运行成功（`reports/pipeline.md`）。

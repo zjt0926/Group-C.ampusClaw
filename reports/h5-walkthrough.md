@@ -1,4 +1,4 @@
-# H5 四步走查 · 第 10 课
+# H5 四步走查 · 交付验证阶段
 
 > 记录日期：2026-12-08
 > 脚本：`scripts/walkthrough.py`；目标：Docker Compose 栈 `http://localhost:8000`
@@ -26,7 +26,7 @@ CORS 预检 -> 200，Allow-Origin=http://h5.local
 四步全部通过，结果已写入 reports/h5-walkthrough.json
 ```
 
-说明：提交响应体已经是 `pending`；worker 很快把状态推进到 `grading`，下一次轮询即为 `graded`，因此轮询序列没有捕捉到 `running` 中间态；接口状态机实际为 `pending → grading → graded`，与上一课一致。
+说明：提交响应体已经是 `pending`；worker 很快把状态推进到 `grading`，下一次轮询即为 `graded`，因此轮询序列没有捕捉到 `running` 中间态；接口状态机实际为 `pending → grading → graded`，与前序阶段一致。
 
 ## 二、跨域声明
 

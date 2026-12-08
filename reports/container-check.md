@@ -1,7 +1,7 @@
-﻿# 容器化与一键启动验证 · 第 10 课
+﻿# 容器化与一键启动验证 · 交付验证阶段
 
 > 记录日期：2026-12-08
-> 口径：沿用项目实际技术栈 PostgreSQL 16 + Redis 7（课程模板写 MySQL + Qdrant，本项目不迁移数据层，原因见报告）
+> 口径：沿用项目实际技术栈 PostgreSQL 16 + Redis 7（通用模板写 MySQL + Qdrant，本项目不迁移数据层，原因见报告）
 
 ## 一、多阶段镜像
 
@@ -85,6 +85,6 @@ $ curl http://localhost:8020/healthz
 
 ## 五、已知差异
 
-- Compose 为 `web + worker + db + redis` 四服务，不是模板中的“应用 + MySQL + Qdrant”三服务；这是项目既有数据层的实际形态，迁移到 MySQL/Qdrant 会牵动迁移、检索与测试，本课不承担该风险。
+- Compose 为 `web + worker + db + redis` 四服务，不是模板中的“应用 + MySQL + Qdrant”三服务；这是项目既有数据层的实际形态，迁移到 MySQL/Qdrant 会牵动迁移、检索与测试，本阶段不承担该风险。
 - Docker Hub 直连受限时，k6 使用 `docker.m.daocloud.io/grafana/k6:0.54.0` 镜像；应用基础镜像 `python:3.11-slim`、`postgres:16-alpine`、`redis:7-alpine` 已在本地可用。
 

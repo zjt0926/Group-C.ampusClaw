@@ -1,4 +1,4 @@
-# 观测面板与指标口径 · 第 10 课
+# 观测面板与指标口径 · 交付验证阶段
 
 > 记录日期：2026-12-08
 > 入口：教师端「审计与统计」页 `/teacher/audit` 顶部三张图；指标 `/metrics`；面板数据 `/api/observability/summary?minutes=15`
@@ -13,7 +13,7 @@
 | `task_queue_depth` | 无 | Redis `llen celery`；不可用时回退未完成提交数 | 与 P95 并排展示 |
 | `pending_submissions` | 无 | `submissions.status in (pending, grading)` | 批改积压 |
 
-技能命名沿用上一课日志口径：`tutor_hint` / `homework_grade` / `wrong_explain` / `care_chat`。
+技能命名沿用前序阶段日志口径：`tutor_hint` / `homework_grade` / `wrong_explain` / `care_chat`。
 
 ## 二、面板三张图
 

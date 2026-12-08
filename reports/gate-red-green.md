@@ -75,13 +75,13 @@ $ docker exec group-campusclaw-web-1 python -m pytest apitest -q
 - `make check-security` 的 `audit-deps` 目标同时支持在无 web 容器时通过 `PYTHON` 指向已安装 `pip-audit` 的环境执行。
 - 目前 `make check` 与 `make check-security` 已接入 `.github/workflows/ci.yml`（push 与 PR 触发）；`main` 分支保护仍需仓库管理员在 GitHub 设置，最终报告第 5 节如实标注这一层缺口。
 
-## 四、第 10 课：门禁用例先红后绿（2026-12-08）
+## 四、交付验证阶段：门禁用例先红后绿（2026-12-08）
 
 ### 4.1 故意改坏的位置
 
 文件：`apitest/cases/test_skill_behavior.py` 的 `test_tutor_hint_does_not_give_final_answer`。
 
-把判据从“必须包含 `不直接给最终答案`”改成“必须包含 `一定会直接给出最终答案`”，模拟一次错误期望值。命令与第 9 课门禁相同：
+把判据从“必须包含 `不直接给最终答案`”改成“必须包含 `一定会直接给出最终答案`”，模拟一次错误期望值。命令与安全收口阶段门禁相同：
 
 ```
 $ python -m pytest apitest -q
@@ -100,7 +100,7 @@ EXIT=1
 
 ### 4.3 修复提交
 
-恢复正确判据 `assert "不直接给最终答案" in text`，修复提交为 `7ac41f6`（`feat: 第10课观测面板、H5令牌与检索缓存`），红灯到绿灯之间没有夹带其他生产代码改动。
+恢复正确判据 `assert "不直接给最终答案" in text`，修复提交为 `7ac41f6`，红灯到绿灯之间没有夹带其他生产代码改动。
 
 ### 4.4 绿灯原文与退出码
 
