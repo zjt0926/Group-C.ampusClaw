@@ -3,8 +3,8 @@
 - 项目：CampusClaw——面向高中班级的 AI 学科助手，教师端 5 个页面、学生端 7 个页面
 - 成员与分工（按提交历史与 `reports/` 记录）：
   - 王宇轩：需求规约与任务分解——`openspec/changes/2026-10-作业系统扩展/` 下的 `proposal.md`、`design.md`、`tasks.md` 与 7 份 `specs/`（提交 `e6da1e1`—`80b52fe`）
-  - siriuswsr：代码实现与接口测试——`app/`、`migrations/`、`apitest/`、`docker-compose.yml`、`scripts/check_compliance.py`、`docs/compliance-check.md`（提交 `ec4be94`、`b3a75ba`、`17413b7`、`54c051d`）
-  - zjt0926：安全验证与证据归档——`reports/` 下全部记录、`scripts/check_security.sh`、`Makefile`、`README.md` 的验收章节（提交 `50b59a0`—`7758ee8`）
+  - 王珅荣：代码实现与接口测试——`app/`、`migrations/`、`apitest/`、`docker-compose.yml`、`scripts/check_compliance.py`、`docs/compliance-check.md`（提交 `ec4be94`、`b3a75ba`、`17413b7`、`54c051d`）
+  - 张金涛：安全验证与证据归档——`reports/` 下全部记录、`scripts/check_security.sh`、`Makefile`、`README.md` 的验收章节（提交 `50b59a0`—`7758ee8`）
 - 仓库地址：https://github.com/zjt0926/Group-C.ampusClaw.git （`main`）
 - 演示视频下载地址：【待补充：录屏上传百度网盘或北大网盘后的分享链接】
 - 使用的 Harness：Trae（AI IDE）
