@@ -6,7 +6,7 @@
   - 王珅荣：代码实现与接口测试——`app/`、`migrations/`、`apitest/`、`docker-compose.yml`、`scripts/check_compliance.py`、`docs/compliance-check.md`（提交 `ec4be94`、`b3a75ba`、`17413b7`、`54c051d`）
   - 张金涛：安全验证与证据归档——`reports/` 下全部记录、`scripts/check_security.sh`、`Makefile`、`README.md` 的验收章节（提交 `50b59a0`—`7758ee8`）
 - 仓库地址：https://github.com/zjt0926/Group-C.ampusClaw.git （`main`）
-- 演示视频下载地址：【待补充：录屏上传百度网盘或北大网盘后的分享链接】
+- 演示视频下载地址：[第十一组演示视频.mp4](AnyShare://张金涛_2601210549/第十一组演示视频.mp4)
 - 使用的 Harness：Trae（AI IDE）
 - 支撑记录目录：`reports/`
 - 提交日期：2026-12-08
@@ -73,7 +73,7 @@ CampusClaw 面向高中班级的教师与学生：教师在一处完成讲义入
 - 容器与流水线：多阶段镜像内 `app/` 无 `.py` 源码、无构建工具，镜像标签为提交编号并写入 revision 标签；换目录 `docker compose up -d --build` 四容器 healthy（记录 `reports/container-check.md`）。`.github/workflows/ci.yml` 在 push/PR 上执行 `make check` → `make check-security` → 构建并推送 `ghcr.io/zjt0926/campusclaw:<commit>`；2026-12-08 推送 `7ed553e` 后运行 `48063342722` 两个 job 均 success，冒烟测试与 revision 反查步骤通过（记录 `reports/pipeline.md`）；`main` 分支保护仍需仓库管理员设置，本报告不把它写成已完成。
 - 观测与压测：教师审计页三张图（三技能调用量 / 每技能错误率 / P95 与队列深度）实测非空；告警在坏网关演练第 125 秒真实送达（`reports/alert-drill.md`）。k6 同脚本同参数两轮：检索吞吐 5.07→200.1 /s、P95 3.15 s→53.11 ms，归因为检索缓存；提交接口饱和点约 100 /s，批改吞吐由 worker 并发决定（`reports/bench.md`）。
 - H5 四步：移动 UA + Bearer 令牌完成登录取令牌 → 提交 202 `pending` → 轮询 `grading → graded` → 外班读讲义 404，跨域预检 200；审计表可查到对应七列（记录 `reports/h5-walkthrough.md`）。物理手机未实测，报告不声称已做。
-- 演示录屏：按交付要求录制后上传百度网盘或北大网盘，链接填在报告开头；录屏内容为依次执行报告中的验证命令并展示结果，再登录系统走一遍教师发布作业/改分与学生交作业/看错题的主流程。
+- 演示录屏：已上传 AnyShare，下载路径 `AnyShare://张金涛_2601210549/第十一组演示视频.mp4`（见报告开头）；录屏内容为依次执行报告中的验证命令并展示结果，再登录系统走一遍教师发布作业/改分与学生交作业/看错题的主流程。
 
 ## 6 复盘
 
